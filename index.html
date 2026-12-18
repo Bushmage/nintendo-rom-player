@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nintendo ROM Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Nintendo ROM Player</span>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+      <input id="search" type="search" placeholder="Search your library" autocomplete="off">
+    </label>
+    <div class="topbar-actions">
+      <button id="btn-controls" class="btn ghost" title="Library, controls &amp; settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.5 2.5 0 0 1-4.3 1.2L14.6 16H9.4l-2.2 2.2A2.5 2.5 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7zm0 3v1.5H5.5v1.5H7v1.5h1.5V13H10v-1.5H8.5V10H7zm8.5 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2.5-1.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+        <span>Settings</span>
+      </button>
+      <button id="btn-add" class="btn primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        <span>Add ROMs</span>
+      </button>
+      <input id="file-input" type="file" multiple hidden>
+    </div>
+  </header>
+
+  <nav class="filters">
+    <div id="tabs" class="tabs" role="tablist"></div>
+    <label class="sort">
+      <span>Sort</span>
+      <select id="sort">
+        <option value="recent">Recently played</option>
+        <option value="name">Name</option>
+        <option value="added">Recently added</option>
+        <option value="playtime">Most played</option>
+      </select>
+    </label>
+  </nav>
+
+  <main id="library">
+    <div id="offline" class="banner error" hidden>
+      <span id="offline-text"></span>
+      <button type="button" class="btn sm" id="offline-retry">Try again</button>
+    </div>
+    <div id="grid" class="grid" role="list"></div>
+    <section id="empty" class="empty" hidden>
+      <div class="empty-art" aria-hidden="true">
+        <span class="cart cart-nes"></span><span class="cart cart-gb"></span><span class="cart cart-gba"></span><span class="cart cart-n64"></span><span class="cart cart-gc"></span>
+      </div>
+      <h2>Your library is empty</h2>
+      <p>Drop ROM files anywhere on this window, or pick them from disk.<br>
+        NES (.nes), SNES (.sfc, .smc), Game Boy (.gb, .gbc), Game Boy Advance (.gba), Nintendo 64 (.n64, .z64, .v64)
+        and .zip archives work.<br>
+        Games stay in this browser on this device. Nothing is uploaded.</p>
+      <button class="btn primary" data-action="add">Add ROMs</button>
+    </section>
+    <section id="no-results" class="empty" hidden>
+      <h2>No matches</h2>
+      <p>Nothing in this view matches your search.</p>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <div id="pad-status" class="pad-status">
+      <span class="dot"></span><span class="label">No controller — press any button to connect</span>
+    </div>
+    <div id="hints" class="hints"></div>
+    <div id="storage" class="storage"></div>
+  </footer>
+
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-box">Drop ROMs to add them to your library</div>
+  </div>
+
+  <!-- Game details -->
+  <dialog id="details" class="sheet">
+    <form method="dialog" class="sheet-inner" id="details-form">
+      <div class="details-head">
+        <div class="details-cover" id="details-cover"></div>
+        <div class="details-meta">
+          <label class="field">
+            <span>Title</span>
+            <input id="details-title" type="text" maxlength="120">
+          </label>
+          <label class="field">
+            <span>System</span>
+            <select id="details-system"></select>
+          </label>
+          <dl class="stats" id="details-stats"></dl>
+        </div>
+      </div>
+      <h3 class="section-title">Save states</h3>
+      <div id="details-states" class="states"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn danger" id="details-delete">Remove from library</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="details-resume">Resume</button>
+        <button type="button" class="btn primary" id="details-play">Play</button>
+        <button value="close" class="btn ghost">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Controls & settings -->
+  <dialog id="controls" class="sheet wide">
+    <form method="dialog" class="sheet-inner">
+      <div class="sheet-head">
+        <h2>Settings</h2>
+        <button value="close" class="btn ghost icon" aria-label="Close">✕</button>
+      </div>
+
+      <h3 class="section-title first">Library</h3>
+      <div class="library-panel">
+        <p id="library-summary"></p>
+        <p class="muted lib-note">To continue on another device, export your saves here, add the same ROMs there, then import the file.</p>
+        <div class="lib-row">
+          <button type="button" class="btn" id="backup-export">Export saves</button>
+          <button type="button" class="btn ghost" id="backup-import">Import saves</button>
+          <input id="backup-file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+
+      <h3 class="section-title">Controls</h3>
+      <div id="scheme-tabs" class="tabs small"></div>
+      <p class="muted" id="bindings-help">Click a binding, then press a key or controller button. Changes apply the next time a game starts.</p>
+      <table class="bindings">
+        <thead><tr><th>Button</th><th>Keyboard</th><th>Xbox controller</th></tr></thead>
+        <tbody id="bindings-body"></tbody>
+      </table>
+      <div class="row-end"><button type="button" class="btn ghost" id="bindings-reset">Reset to defaults</button></div>
+
+      <h3 class="section-title">Player hotkeys</h3>
+      <table class="bindings hotkeys">
+        <thead><tr><th>Action</th><th>Keyboard</th><th>Xbox controller</th></tr></thead>
+        <tbody id="hotkeys-body"></tbody>
+      </table>
+      <p class="muted" id="hotkeys-note">On NES, SNES and Game Boy, View is also Select, so the game sees Select while you use a View combo.</p>
+
+      <h3 class="section-title">Options</h3>
+      <label class="toggle"><input type="checkbox" id="set-boxart"><span>Fetch box art from the libretro thumbnail server (matches No-Intro file names)</span></label>
+      <label class="toggle"><input type="checkbox" id="set-autoresume"><span>Play resumes where you left off (uses the automatic save state made on exit)</span></label>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" class="sheet narrow">
+    <form method="dialog" class="sheet-inner">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-body" class="muted"></p>
+      <div class="sheet-actions">
+        <span class="spacer"></span>
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="ok" class="btn danger" id="confirm-ok">Remove</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="capture" class="capture" hidden><div class="capture-box"><span id="capture-text">Press a key…</span><small>Esc to cancel</small></div></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="player-host" class="player-host" hidden></div>
+
+
+  <script type="module" src="js/library.js"></script>
+</body>
+</html>

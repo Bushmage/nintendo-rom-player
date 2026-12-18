@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nintendo ROM Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="player-page">
+  <div id="stage"><div id="game"></div></div>
+
+  <div id="loading" class="loading">
+    <div class="loading-cart"></div>
+    <div id="loading-title" class="loading-title">Loading…</div>
+    <div id="loading-sub" class="loading-sub">Preparing emulator</div>
+  </div>
+
+  <div id="error" class="loading" hidden>
+    <div class="loading-title">Couldn’t start this game</div>
+    <div id="error-text" class="loading-sub"></div>
+    <button class="btn primary" id="error-back">Back to library</button>
+  </div>
+
+  <div id="pause" class="pause" hidden>
+    <div class="pause-panel" role="menu">
+      <div class="pause-head">
+        <div class="pause-title" id="pause-title"></div>
+        <div class="pause-sys" id="pause-sys"></div>
+      </div>
+      <div class="pause-body">
+        <div class="pause-items" id="pause-items">
+          <button data-act="resume" role="menuitem">Resume</button>
+          <button data-act="save" role="menuitem">Save state</button>
+          <button data-act="load" role="menuitem">Load state</button>
+          <button data-act="slot" role="menuitem" class="slot-item">
+            <span>Slot</span><span class="slot-picker"><i>‹</i><b id="slot-num">1</b><i>›</i></span>
+          </button>
+          <button data-act="reset" role="menuitem">Reset game</button>
+          <button data-act="fullscreen" role="menuitem">Toggle fullscreen</button>
+          <button data-act="exit" role="menuitem" class="exit">Exit to library</button>
+        </div>
+        <div class="pause-slot">
+          <div class="slot-thumb" id="slot-thumb"><span>Empty slot</span></div>
+          <div class="slot-info" id="slot-info"></div>
+        </div>
+      </div>
+      <div class="pause-foot" id="pause-foot"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="js/player.js"></script>
+</body>
+</html>
